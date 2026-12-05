@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.whl binary
+assets/windows-conda-explicit.txt text eol=crlf
+references/known-target-standard.md text eol=crlf
