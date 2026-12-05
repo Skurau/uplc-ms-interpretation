@@ -1,0 +1,581 @@
+{
+  "schema_version": "2.0.0",
+  "purpose": "UPLC-MS 2.0 固定表、字段与状态契约。字段 ID 作为 JSON 键和 CSV 列名；Excel 与 Markdown 按显示语言从同一字典取名。",
+  "standard_revision": "3.4.1 / 2026-11-25.confirmed.4",
+  "conventions": {
+    "fields": "fields 按英文 ID 索引，每行依次为中文显示名、英文显示名、数据类型、单位、空值规则、显示格式、枚举名。后两项可省略。null 单位表示无单位或该类型不涉及单位。@ 引用同一记录中的单位字段。",
+    "storage": "数值保留全部有效精度。null 在 Excel/CSV 显示为空，原因随该记录保存。枚举在机器记录中存代码，报告显示选择语言的标签。string[] 的元素保持冻结清单顺序，Excel 用换行展示。date 采用 YYYY-MM-DD。",
+    "evidence": "页码取最终 PDF 的物理页，从 1 起。逐针结果可以引用本针概览页；未采集、失败等状态仍可在本针证据页追溯，禁止补画曲线。支持记录以 ID 联接。",
+    "scope": "tables 为可能出现的工作表；仅生成所选任务及触发条件对应的表，相同 ID 每批输出一次。support_records 可存于复算文件夹，不按这些定义一律新增工作表。",
+    "nulls": {
+      "required": "本类记录必须填写。",
+      "conditional": "仅在适用且有依据时填写；未填的原因随记录保存。",
+      "optional": "没有相应事件或附加说明时可空。"
+    },
+    "formats": {
+      "rt": "主表 0.00 min；配对复核的峰顶、边界和宽度至少 0.0000 min，临界时展示足以解释判定的有效位。",
+      "area": "默认显示整数，保留 Excel 数值及底层完整精度。非零值若会显示为 0 则增加有效位或用科学计数。",
+      "ratio": "默认 0.0000，正负非零值舍入为零时增加有效位。",
+      "fold": "默认 0.0，接近筛选界线时增加有效位并显示实际判定。",
+      "fraction": "底层存无量纲分数，显示 0.0%；防止非零结果显示为零。",
+      "wavelength": "整数请求显示 0；实际采集 bin 记录原值，诊断/复算显示可识别 bin 的有效位。",
+      "theoretical_mz": "理论离子质荷比按计算精度存储，通常显示 4 位以上小数，并明确标为理论值。",
+      "center_mz": "按实际提取请求显示，名义整数中心显示 0；窗口显示到能复现请求的精度。",
+      "observed_mz": "显示仪器实际提供并可解释的精度；低分辨报告须标明仪器类型。SQD2 实测值通常显示 0.0，复核页按实际读数及判据增加有效位，整数 bin 数据标示为名义通道。",
+      "integer": "0",
+      "by_response_basis": "面积型沿用 area，面积比沿用 ratio；保留 @response_unit 所指单位。"
+    },
+    "state_axes": "检测、归属、积分、复核各有自己的状态；读取作为独立的采集/读取状态记录。标准第2.3节的术语保留在对应维度；不把读取失败当阴性。每次状态针对特定样品和通道/目标。",
+    "rules": ["面积单位由读取器和方法定义，同时储存实际 area_unit。跨信号单位未核实的面积不能合并或直接求比。归一化响应的 response_unit 为 1，原始面积响应的 response_unit 与相应 area_unit 一致。", "归属明确且仍有可解释的暂定数值时标注影响的字段、原因和橙色；暂定响应不进入正式归一化或校准。多峰竞争无法唯一归属时，正式目标面积和响应比留空。可靠阴性可报告 response_ratio=0，产物 RT、面积及校准收率各自依据独立证据处理。", "样品、已检出峰组、底物或进样作为对应表的分组键时必填；未归组的原始峰和缺失映射可留空并写原因。空白、反应对照、清洗、标准孔分别登记；空白可作背景证据。", "两种方法的结果与正负离子均指向同一质量组的实测峰才按所选双极性协议计入主结果。已注册的单极性任务另行标示；保留每种方法和每个离子的实测记录。"],
+    "field_layout": ["zh", "en", "type", "unit", "null_rule", "format", "enum"],
+    "enum_layout": ["zh", "en"]
+  },
+  "independent_run_contract": {
+    "version": "independent-v1",
+    "ownership": {
+      "supplied": "两端同时获得独立的规范任务单、逐针 RAW 及授权附件、已回答问题和同一发布包。指定同一采集的复制件使用同一逻辑来源标识；不同采集即使同名也保留独立来源。授权的历史资料和人工修正作为显式输入。",
+      "derived": "每端从上述输入独立运行同一入口，选择代表样品、预检选项、审计科学决定并生成数值、图谱及报告。决定锁、数组、清单、既有结果和复算记录属于本端产物，另一端无需获得它们。",
+      "local": "仅本机追溯的运行 UUID、时钟、机器名、CPU、绝对路径、执行日志、临时文件及自检回执排除于三项首页指纹。本机阅读器及字体的实测证据参与资格判定；发布清单承载允许的版本、位数与文件哈希。",
+      "exploratory": "实时 AI 假说、未冻结的文献检索、自由解读及探索性排名另附，标明范围，置于所有正式证据页之后。仅在后续作为授权附件经确认输入后，才参与该新版本的确定性分析。"
+    },
+    "encoding": {
+      "structured_hash": "H(domain,payload) = lowercase_hex(SHA-256(UTF-8(RFC 8785 JCS([\u0022uplc-ms/independent-v1\u0022, domain, payload]))))。各阶段与 ID 使用不同 domain。固定模式校验在先，拒绝重复键；有序数组维持语义顺序，集合按稳定键排序并检查唯一性。有限十进制参数按发布模式统一值和单位，需精确十进制时存规范十进制字符串；精确整数超过 JCS 可安全表示范围时存十进制字符串。",
+      "numeric": "科学数值按字段规定的实际计算或读取类型编码。浮点以 {dtype,bits} 表示，bits 为大端 IEEE-754 原始位的定长小写十六进制；数组以有界形状、真实标量类型、行主序、大端数据块的 SHA-256 表示。逐块流式哈希；采样顺序、单位、通道、时间/质量/波长轴、真实缺测掩码及非有限值分类一并记录。禁止用显示精度或数组重排消除差异。",
+      "text_and_paths": "受控文本标识采用 Unicode NFC；字段内有意义的大小写、空格保留，规范后键碰撞报歧义。结构化文本采用 LF。原始附件及 RAW 成员文件另按原始字节 SHA-256，不转换其编码或换行。目录内容用目录内部的规范相对路径(/)、字节数和文件摘要列表，按相对路径 UTF-8 字节升序签署；不得包含根目录或盘符。Waters RAW 目录的身份清单另按 waters_raw_members。",
+      "waters_raw_members": "Waters .raw 目录的身份清单只含发布包登记的采集成员。本版按不区分大小写的成员名匹配 _FUNC###.DAT、_FUNC###.IDX、_FUNC###.STS、_FUNCTNS.INF、_HEADER.TXT、_CHRO###.DAT、_CHROMS.INF、_INLET.INF、_extern.inf（### 为三位数字）。清单项为转为大写的成员名、字节数和原始字节 SHA-256，按名称 UTF-8 字节升序签署，得到 raw_member_manifest_hash，用于 source_id 和 input_sha256。其他成员（例如 SampleList.xml、Thumbs.db、desktop.ini、.DS_Store、._*）记入本机完整成员清单，保存原名、字节数和哈希，不进入上述身份摘要。审计可读取未登记成员原始字节计算本机哈希。科学提取与采集元数据解析只能依赖已登记成员。两端登记成员的有无、字节数或内容不同即属输入不同。名单随发布版本锁定；新出现的成员类型先由发布更新登记。发布前须在实测 RAW 上核实：用 MassLynx 打开、浏览和处理数据后，登记成员保持不变。每个申请资格的读取器与采集模式还须以仅含登记成员的独立副本执行 DAC 读取，与同一采集的完整目录比较实际函数、元数据、扫描轴、强度数组及相应状态。副本缺必要数据或结果不同，记录首个差异，先补充科学依赖清单并重验；该组合暂不通过。",
+      "short_codes": "首页按 input_sha256、release_sha256、result_sha256 的顺序显示各完整值的前 12 个小写十六进制字符；验收使用完整的 64 位十六进制值。固定框回填后重新打开最终 Excel、PDF 和 Markdown，在每件实际展示短码的首页或首段读取三短码，逐一核对本次完整回执前缀与顺序；任何实际展示的占位符、旧值或漏项阻止发布。"
+    },
+    "stable_identity": {
+      "formula": "持久 ID = namespace + ':' + H('id/' + namespace, key)。namespace 与 key 的投影规则随发布绑定；引用使用完整 ID，界面可另发短显示号。key 为下列有名字段的规范对象，禁止使用运行中经过过滤或重排的数组下标、临时目录、遍历顺序、随机数、显示序号或机器时间。逻辑来源锚点由已提供的样品/来源清单及可核实的原始采集元数据确定；若两个独立来源无法区分，预检按固定问题 ID 要求补充身份。",
+      "keys": {
+        "batch_id": ["study_namespace","declared_batch_anchor_or_sorted_logical_sample_anchors"],
+        "source_id": ["source_kind","portable_acquisition_anchor","source_content_sha256"],
+        "injection_id": ["source_id","injection_anchor"],
+        "sample_id": ["study_namespace","declared_sample_anchor"],
+        "condition_id": ["study_namespace","unit_normalized_factor_assignments"],
+        "mass_group_id": ["ion_measurement_definition","sorted_indistinguishable_mass_channels"],
+        "peak_id": ["injection_id","function_id","trace_definition","apex_coordinate","detector_method_family"],
+        "group_id": ["grouping_method_family","sorted_unique_member_peak_ids","group_scope"],
+        "hypothesis_id": ["group_id","canonical_structure_or_declared_hypothesis_anchor","transformation_definition_if_applicable"],
+        "question_id": ["question_type","canonical_scope","sorted_subject_ids","question_definition_version"],
+        "option_id": ["question_id","option_type","bound_value_with_unit_and_source"],
+        "evidence_id": ["task_id","sorted_subject_ids","panel_role","stable_component_key"]
+      },
+      "source_content": "source_kind=raw 时 source_content_sha256 使用 waters_raw_members 得到的 raw_member_manifest_hash；source_kind=trace_export 时使用所提供原始导出文件的字节 SHA-256。原始根路径和本机解包路径仅用于定位。function_id 与 trace_definition 以源文件自带的通道身份或发布版读取契约界定；单通道导出允许用契约约定的固定单通道标识。",
+      "coordinates": "apex_coordinate 为 {kind, value}。源中有真实仪器扫描号时，kind=scan_index，value 保留来源原值及原有编号起点；源无仪器扫描号时，kind=point_index，value 为原始导出文件中该通道数据记录自 1 起的序号，按来源顺序在筛选、排序、重采样前确定。跳过表头与非数据行；包含缺测值的数据记录仍占序位。积分端点和基线锚点沿用对应来源的坐标语义；发布版读取规则禁止混淆相同数值的两种坐标。",
+      "policy": "key 中末尾带 if_applicable 的项不适用时显式为 null。跨极性理论合并取本批预先定义的可区分质量通道组，候选结构清单另外关联。相同 key 且相同本体只保留一个身份，不同本体冲突须预检或更正。仅更正积分边界而来源、通道与带类型峰顶坐标不变时，保留 peak_id 并升级解析版本；改峰顶坐标、拆峰、并峰或改变成员造成 key 变化时，生成新 ID 并记录旧新 ID 多对多映射。不得凭显示序号宣称跨版本同峰。"
+    },
+    "ordering": {
+      "inputs": "预检选项按问题类型、问题 ID、选项稳定 ID 排序。列表条件当作集合时按稳定 ID 排并拒绝歧义；原始采集轴、明确指定的优先级和真实进样次序保持其语义顺序。所有文本最终决胜键采用规范 UTF-8 字节序，不依赖系统语言。",
+      "injections": "任务单显式提供完整显示序位时采用该序位，重复或缺项触发预检；否则按物理板稳定 ID、已核实孔位的数字行列（如 A2 在 A10 前）、可比基准下的实际采集时间、injection_id 排序。未知排序项排已知之后；无可比时间基准时该项视为缺失，不臆造时区。",
+      "peaks_groups": "针内按方法规定的通道顺序、带类型的原始峰顶坐标（scan_index 优先于 point_index，类型内按源坐标数值）、peak_id 排。峰组的短显示号按方法定义的代表 RT（经校正时使用校正后值）、代表 m/z、group_id 排；无相容坐标的组标缺项后排。仅展示号随名单长度改变，持久 ID 保持内容含义。",
+      "rank_and_layout": "科学优先级、分组及同分规则按本批版本化方法计算；真正并列保留相同名次，最终显示顺序按稳定 ID 決胜。工作表/列按 tables 的批准顺序，证据按任务次序、进样次序、稳定组键、证据图位和续页号排。完整名单、结论条目与实际页映射均登记，方向性比较保留 A、B 角色。"
+    },
+    "answer_binding": {
+      "regenerate": "每次从未施加任何问题答案的声明、授权的来源和发布方法启动预检。仅在前置问题已核对答案后生成依赖它的下一轮问题和选项，直到没有新的适用问题。问题文本、选项展示、程序推导的代表进样和默认边界均为本端重建或核对项。任务单顶层 representative_injections 仅登记用户事先指定的代表进样，每条含 scope、injection_ids、reference，校验授权身份和来源后作为输入；若未显式指定，由本端方法选取。",
+      "match": "canonical_scope 为任务单 scope 的全部已验证键及规范化具体值，包括适用的批次、任务、进样、目标或通道；按发布模式规范化逻辑 ID 与单位，禁止静默丢键。question_id 全批唯一，绑定 canonical_scope 和对象；不接受同 ID 的第二条答案，即使值相同。answer.mode=option 按 question_id、option_id 匹配本端生成的题与选项，并核对提交的 scope。option_id 绑定实际值、单位和来源，使用本端绑定值；所有提供的核对值、单位或来源必须与本端相符。",
+      "custom": "answer.mode=custom 只录入用户提供的具体事实或方法选择；解析前明确给定的边界用 boundary_overrides，显式代表进样用 representative_injections。根据作用范围、单位、带类型的数据坐标和来源校验。不得将任一端算出的代表样品、边界、阈值结果或排名改写成用户输入。",
+      "mismatch": "draft 中按依赖轮次列出尚缺的答复；frozen 验收时，所需问题未答、答案重复、作用范围或选项绑定不匹配、依赖无法解析、或全部轮次结束后还有未消费的多余答案，均停止。记录首个分歧的轮次、问题、选项和对象，不发布正式结果。"
+    },
+    "digests": {
+      "input_sha256": {"domain":"input","scope":"仅签署规范任务单（含请求的任务、目标、范围、明确提供的原指令内容或其附件摘要、单位、格式选择）、授权附件角色及逻辑 ID 与原始摘要、用户在 representative_injections 指定的规范 scope、进样 ID 及来源、解析前的 boundary_overrides、按问题 ID 排序的答案（预设答案签署含完整 canonical_scope 的 question_id 与 option_id；自填答案签署同样的 question_id 及适用对象/值/单位/来源）、逐针 RAW 或数值导出来源身份及逻辑输入映射。答案排序与提交先后无关。没有人工声明的推导另入 decision；本机生成的决定、推断结果、问题展示顺序和路径不加入输入。"},
+      "release_sha256": {"domain":"release","scope":"签署发布者的可移植制品清单、版本号和各成员摘要，覆盖程序、方法库、依赖/二进制、模板、字典及读取器、渲染器和字体的要求。排除清单自身摘要、签名、构建时钟和本机自检回执；各机逐件核对清单。"},
+      "decision_sha256": {"domain":"decision","scope":"签署本次确定任务、独立推导样品映射、最终进样、问题与所选绑定值/单位、适用方法、参数、代表样品、选用通道与内标、边界与基线决策、归组/排名判据及纳入范围。以稳定记录键排序。"},
+      "arrays_sha256": {"domain":"arrays","scope":"按来源、采集函数、通道、数组角色、轴/单位及数据类型排序签署实际提取结果；对缺测、未覆盖和读取失败记录对应状态。相同读取器版本不能代替实际数组核对。"},
+      "science_sha256": {"domain":"science","scope":"签署用于正式报告的科学结果投影；候选构建和已通过资格的构建均使用同一投影，资格状态另存本机回执。投影包括科学对象、完整精度数值、状态、分母、证据归属、定量/配对/归组、假说证据及名单、科学排名和正文应陈述的结构化结论。只含科学 ID 和证据 ID，排除显示名、物理页、图位、字体、渲染措辞、探索性解读及运行回执。"},
+      "layout_sha256": {"domain":"layout","scope":"签署正式报告的布局投影：模板和语言、固定容量和续页规则、生效的字体/渲染版、排序后的表/列/行的 ID、章节和关键结论条目顺序、按 NFC 与 LF 规范后的 Markdown 正式章节渲染文本（不含探索性解读）、正式证据 ID 到实际 PDF 物理页/图位的映射，以及 Excel 回填页码。页号来自已渲染并核对的 PDF。不同版式可只改变此摘要。"},
+      "result_sha256": {"domain":"result","children":["science_sha256","layout_sha256"],"scope":"payload 为仅含 science_sha256、layout_sha256 两键及其完整小写摘要的对象。两份诊断摘要 decision_sha256、arrays_sha256 分开核对。首页指纹框使用固定预留位，以上各投影均排除框内指纹值，探索附录不改变正式页码。最终文件字节不参与此复合值。"}
+    },
+    "audit": "两端先核对 input、release 和实际环境资格，再逐项对比 decision、arrays、science、layout 与 result。任一应相同的阶段不一致均记录首个差异对象、字段或数组采样索引。即使 result 相等，也不得据此略过中间差异。报告字体不匹配时版式资格待验证。本机适用阶段及实物自检已完成、双机资格待验证时，准许封存带三指纹的候选结果，状态 qualification_pending；独立比较通过后才可声明通过。本机范围不符、实际布局未完成或短码回读不符时不得标成完整合格结果。"
+  },
+  "enums": {
+    "acquisition_source_kind": {
+      "raw": ["原始采集","Vendor RAW"],
+      "trace_export": ["数值导出","Numeric trace export"]
+    },
+    "qualification": {
+      "not_tested": ["尚未验证","Not tested"],
+      "local_check_passed": ["本机自检通过","Local check passed"],
+      "qualification_pending": ["候选结果已封存，双机资格待验证","Candidate sealed, independent qualification pending"],
+      "independent_match": ["经独立核对一致","Independently matched"],
+      "different": ["存在差异","Different"],
+      "outside_profile": ["超出已验证环境范围","Outside qualified profile"],
+      "incomplete": ["材料或步骤不完整","Incomplete"]
+    },
+    "audit_stage": {
+      "input": ["输入","Input"],
+      "release": ["发布包","Release"],
+      "environment": ["实际环境资格","Environment qualification"],
+      "decision": ["决定","Decisions"],
+      "arrays": ["采集数组","Acquired arrays"],
+      "science": ["科学内容","Scientific content"],
+      "layout": ["实际布局","Actual layout"],
+      "result": ["正式结果","Formal result"]
+    },
+    "lineage_relation": {
+      "retained": ["保留原身份","Retained identity"],
+      "replaced": ["替换","Replaced"],
+      "split": ["拆分","Split"],
+      "merged": ["合并","Merged"],
+      "added": ["新增","Added"],
+      "removed": ["移除","Removed"]
+    },
+    "role": {
+      "target": ["目标反应", "target"],
+      "standard": ["标准孔或参照样", "standard"],
+      "analytical_blank": ["分析空白", "analytical blank"],
+      "reaction_control": ["反应对照", "reaction control"],
+      "wash": ["清洗", "wash"],
+      "other": ["其他", "other"]
+    },
+    "detector": {
+      "uv": ["UV/PDA", "UV/PDA"],
+      "ms_eic": ["质谱提取离子色谱", "MS EIC"]
+    },
+    "read": {
+      "available": ["可读取", "available"],
+      "not_acquired": ["未采集", "not acquired"],
+      "extraction_failed": ["读取失败", "extraction failed"],
+      "source_missing": ["缺来源", "source missing"],
+      "not_processed": ["尚未处理", "not processed"],
+      "not_applicable": ["不适用", "not applicable"]
+    },
+    "detection": {
+      "detected": ["检出", "detected"],
+      "not_detected": ["在有效覆盖内未检出", "not detected"],
+      "inconclusive": ["无法判定", "inconclusive"],
+      "not_processed": ["尚未处理", "not processed"],
+      "not_applicable": ["不适用", "not applicable"]
+    },
+    "assignment": {
+      "supported": ["有依据的归属", "supported"],
+      "candidate": ["候选归属", "candidate"],
+      "ambiguous": ["多个相容归属", "ambiguous"],
+      "unassigned": ["未归属", "unassigned"],
+      "not_applicable": ["不适用", "not applicable"]
+    },
+    "integration": {
+      "reliable": ["可靠积分", "reliable"],
+      "provisional": ["可追溯的暂定积分", "provisional"],
+      "below_reliable_integration": ["低于可靠积分能力", "below reliable integration"],
+      "unresolved_overlap": ["重叠未分开", "unresolved overlap"],
+      "not_processed": ["尚未处理", "not processed"],
+      "not_applicable": ["不适用", "not applicable"]
+    },
+    "review": {
+      "valid": ["通过复核", "valid"],
+      "pending_review": ["待复核", "pending review"],
+      "not_reliably_quantifiable": ["无法可靠定量", "not reliably quantifiable"],
+      "not_processed": ["尚未处理", "not processed"],
+      "not_applicable": ["不适用", "not applicable"]
+    },
+    "quant_result": {
+      "reliable": ["可靠响应", "reliable"],
+      "reliable_negative": ["可靠阴性报告零值", "reliable negative"],
+      "provisional": ["暂定响应", "provisional"],
+      "withheld": ["无法给出响应", "withheld"],
+      "not_applicable": ["不适用", "not applicable"]
+    },
+    "grade": {
+      "A": ["A", "A"],
+      "B": ["B", "B"],
+      "C": ["C", "C"],
+      "D": ["D", "D"]
+    },
+    "screen": {
+      "dual_method_dual_polarity": ["双方法双极性候选", "dual method dual polarity"],
+      "single_polarity_qualified": ["仅采集单极性的达标候选", "single polarity qualified"],
+      "partial_evidence": ["仅部分证据", "partial evidence"],
+      "no_qualifying_signal": ["未发现达标信号", "no qualifying signal"],
+      "inconclusive": ["无法判定", "inconclusive"],
+      "not_applicable": ["不适用", "not applicable"]
+    },
+    "polarity": {
+      "positive": ["正离子", "ESI+"],
+      "negative": ["负离子", "ESI−"],
+      "both": ["双极性", "both"],
+      "not_applicable": ["不适用", "not applicable"]
+    },
+    "background": {
+      "assessed_clear": ["已评估且未见可比背景", "assessed clear"],
+      "coincident": ["空白中有相容信号", "coincident"],
+      "passes_batch_rule": ["满足本批背景筛选线", "passes batch rule"],
+      "below_batch_rule": ["未满足本批背景筛选线", "below batch rule"],
+      "not_assessed": ["背景未经评估", "not assessed"],
+      "inconclusive": ["背景无法判定", "inconclusive"]
+    },
+    "grouping": {
+      "unique": ["可唯一对应", "unique"],
+      "ambiguous": ["存在竞争峰", "ambiguous"],
+      "unassigned": ["未归组", "unassigned"],
+      "tentative_link": ["暂定关联", "tentative link"]
+    },
+    "response_basis": {
+      "internal_standard_ratio": ["同针内标面积比", "internal standard ratio"],
+      "raw_area": ["原始峰面积", "raw area"]
+    },
+    "trend": {
+      "screened_increase": ["达到上升筛选线", "screened increase"],
+      "screened_decrease": ["达到下降筛选线", "screened decrease"],
+      "below_screening_threshold": ["未达到筛选阈值", "below screening threshold"],
+      "detected_a_only": ["仅 A 检出", "detected a only"],
+      "detected_b_only": ["仅 B 检出", "detected b only"],
+      "appearance_supported": ["有检出能力依据的出现", "appearance supported"],
+      "disappearance_supported": ["有检出能力依据的消失", "disappearance supported"],
+      "neither_detected": ["两侧均未检出", "neither detected"],
+      "not_comparable": ["无法比较", "not comparable"]
+    },
+    "novelty": {"high": ["高", "High"], "medium": ["中", "Medium"], "low": ["低", "Low"], "unassessed": ["待评", "Unassessed"]},
+    "precedent": {
+      "precedent_found": ["有先例", "precedent found"],
+      "not_found_in_searched_scope": ["检索范围内未见先例", "not found in searched scope"],
+      "not_assessed": ["尚未评估", "not assessed"],
+      "inconclusive": ["证据不足", "inconclusive"]
+    },
+    "decision": {
+      "confirmed": ["已确认", "confirmed"],
+      "excluded": ["已排除", "excluded"],
+      "unresolved": ["尚未解决", "unresolved"]
+    },
+    "selection": {
+      "adopted": ["采用", "adopted"],
+      "not_selected": ["未采用", "not selected"],
+      "pending_review": ["待核对", "pending review"],
+      "control_only": ["仅作质量或背景对照", "control only"],
+      "excluded": ["排除", "excluded"]
+    },
+    "matrix": {
+      "quantified": ["可比较的数值", "comparable numerical response"],
+      "detected_unquantifiable": ["已检出，无法可靠定量", "detected but not reliably quantifiable"],
+      "not_detected": ["有效覆盖内未检出", "not detected within coverage"],
+      "ambiguous": ["归组有歧义", "ambiguous grouping"],
+      "inconclusive": ["证据不足", "inconclusive"],
+      "not_acquired": ["未采集相应通道", "channel not acquired"],
+      "extraction_failed": ["读取失败", "source extraction failed"],
+      "not_processed": ["尚未处理", "not processed"],
+      "not_applicable": ["不适用", "not applicable"],
+      "source_missing": ["缺来源", "source missing"],
+      "out_of_coverage": ["不在搜索范围", "outside search coverage"]
+    },
+    "group_origin": {
+      "theoretical_target": ["理论目标候选峰组", "theoretical target candidate"],
+      "unknown_feature": ["未知峰组", "unknown feature"]
+    },
+    "method_result": {
+      "matched": ["找到候选峰", "candidate found"],
+      "no_candidate": ["未发现候选峰", "no candidate found"],
+      "ambiguous": ["方法内有竞争峰", "competing peaks"],
+      "not_evaluated": ["未能评估", "not evaluated"]
+    },
+    "historical_match": {
+      "candidate": ["回查候选", "retrospective candidate"],
+      "no_supported_match": ["未发现有支持的匹配", "no supported match"],
+      "ambiguous": ["多个相容匹配", "ambiguous matches"],
+      "not_evaluable": ["资料不足", "not evaluable"]
+    }
+  },
+  "tables": {
+    "known_target": {
+      "zh": "定量结果",
+      "en": "Quantitation",
+      "when": "已知目标",
+      "grain": "每个采用进样一行；报告头和输入映射锁定本次目标。若同针并列多个确需独立定量的目标，分别以目标区块展示，各区块每针一行。",
+      "columns": ["injection_id", "target_id", "sample_id", "plate_id", "well_id", "condition_id", "conditions", "role", "read_status", "detection_status", "assignment_status", "integration_status", "review_status", "quant_result", "detector", "quant_wavelength_nm", "actual_wavelength_nm", "analyte_trace", "is_trace", "primary_is", "target_rt_min", "target_area", "is_rt_min", "is_area", "area_unit", "response_ratio", "relative_yield", "yield", "evidence_grade", "reason", "evidence_page"]
+    },
+    "substrate_summary": {
+      "zh": "底物汇总",
+      "en": "Substrate Summary",
+      "when": "理论目标筛查",
+      "grain": "每个底物一行。达标底物按底物编号去重；质量组另按质量组编号去重。",
+      "columns": ["substrate_id", "screen_result", "qualifying_conditions", "qualifying_injections", "background_qualified_injections", "partial_injections", "mass_group_ids", "basis"]
+    },
+    "target_injections": {
+      "zh": "逐针结果",
+      "en": "Screening Injections",
+      "when": "理论目标筛查",
+      "grain": "每针一行；所有质量组、候选峰与逐离子记录保持可联接。",
+      "columns": ["injection_id", "sample_id", "substrate_id", "condition_id", "conditions", "polarity", "mass_group_ids", "structures", "peak_ids", "peak_rt_list_min", "read_status", "screen_result", "background_status", "reaction_control_result", "basis", "reason", "evidence_page"]
+    },
+    "condition_trends": {
+      "zh": "条件趋势",
+      "en": "Condition Trends",
+      "when": "未知峰追踪，或理论目标明确要求比较条件；两者共用同一张表。",
+      "grain": "每峰组、条件对和响应口径一行；A 为分母，B 为分子。两极性保留独立响应与依据。",
+      "columns": ["group_id", "peak_group_source", "condition_a", "condition_b", "injections_a", "injections_b", "trace", "response_basis", "response_unit", "detection_a", "detection_b", "response_a", "response_b", "fold_b_over_a", "trend", "basis", "reason"]
+    },
+    "peak_observations": {
+      "zh": "逐针峰记录",
+      "en": "Peak Observations",
+      "when": "未知峰追踪",
+      "grain": "每针中每个通道的每个候选峰一行。竞争峰分别保留。",
+      "columns": ["injection_id", "condition_id", "peak_id", "group_id", "trace", "rt_min", "observed_mz", "peak_area", "area_unit", "response_basis", "response_unit", "comparable_response", "read_status", "detection_status", "assignment_status", "integration_status", "review_status", "grouping_status", "background_status", "reason", "evidence_page"]
+    },
+    "detection_matrix": {
+      "zh": "检出矩阵",
+      "en": "Detection Matrix",
+      "when": "未知峰追踪",
+      "grain": "每个峰组与同一可比响应口径一行；逐针列按冻结清单顺序生成。",
+      "columns": ["group_id", "trace", "response_basis", "response_unit"],
+      "dynamic_columns": {
+        "from": "matrix_cells",
+        "column_key": "injection_id",
+        "row_key": ["group_id", "trace", "response_basis", "response_unit"],
+        "value": "comparable_response",
+        "fallback": "matrix_status",
+        "rules": "可唯一归组且响应可用时显示 Excel 数值；否则显示矩阵状态的本地化文本。零只能来自有依据的观测或明确报告零值的适用任务。缺覆盖、无峰、有峰不可积分、竞争峰须可区分。每格可定位至复算记录及对应进样。"
+      }
+    },
+    "isolation_priority": {
+      "zh": "分离优先级",
+      "en": "Isolation Priority",
+      "when": "结构假说",
+      "grain": "每个待评估峰组一行；保留预期新颖性和可分离性的各自依据。",
+      "columns": ["group_id", "rank", "compound_precedent", "transformation_precedent", "expected_novelty", "novelty_basis", "isolability", "isolation_sample", "sample_rationale", "hypothesis_version"]
+    },
+    "structural_hypotheses": {
+      "zh": "候选结构与证据",
+      "en": "Structures and Evidence",
+      "when": "结构假说",
+      "grain": "每个峰组的每个获准评估的候选结构一行。",
+      "columns": ["group_id", "hypothesis_id", "hypothesis_version", "structure", "support", "conflicts", "discriminator", "evidence_page"]
+    },
+    "dictionary": {
+      "zh": "字段字典",
+      "en": "Dictionary",
+      "when": "全批仅一次，最后一页签。",
+      "grain": "每个本批显示字段一行，包含动态矩阵列的通用定义；枚举使用当前与对照语言的标签。",
+      "columns": ["field_id", "zh_name", "en_name", "data_type", "unit_definition", "null_rule", "display_format", "allowed_values"]
+    }
+  },
+  "support_records": {
+    "fingerprints": {
+      "grain": "每批、每解析版本一条。三项首页指纹和四项阶段摘要保存完整值。在封存候选时即可生成已完成阶段及其完整复合值，资格验收状态单独登记。未完成阶段留空并说明原因；未完成或未核对实际正式布局时不出具完整结果指纹。",
+      "fields": ["batch_id", "analysis_version", "release_version", "input_sha256", "release_sha256", "decision_sha256", "arrays_sha256", "science_sha256", "layout_sha256", "result_sha256", "reason"]
+    },
+    "independent_decisions": {
+      "grain": "每个本端预检问题及其受控答复一条。记录无答案声明开始重建的实际依赖轮次、完整作用范围及绑定值。预设选项保留本端核实的实际值，人工自填答案保留授权来源。",
+      "fields": ["question_id", "canonical_scope", "question_round", "subject_ids", "option_id", "resolved_value", "value_unit", "source_ref", "decision_scope"]
+    },
+    "local_run_audit": {
+      "grain": "每次本地运行一条；本机回执在结果投影之外。与发布资格有差异时写明受影响阶段。",
+      "fields": ["local_run_id", "batch_id", "analysis_version", "input_sha256", "release_sha256", "machine_evidence", "reader_evidence", "font_evidence", "environment_evidence", "qualification_status", "reason"]
+    },
+    "stage_audit": {
+      "grain": "每阶段与稳定对象一条，登记本端计算的摘要与定位；具有授权对照时才填另一端摘要、首个差异。相同单机再跑不能充作独立双机验收。",
+      "fields": ["audit_stage", "subject_ids", "local_digest", "compared_digest", "first_difference", "qualification_status", "reason"]
+    },
+    "evidence_pages": {
+      "grain": "每个正式证据块的每个实际 PDF 页一条。续页按页内/页间顺序明确编号，由这里回填逐针主表。",
+      "fields": ["evidence_id", "subject_ids", "continuation_index", "evidence_page", "position_id"]
+    },
+    "result_lineage": {
+      "grain": "每次科学更正的受影响身份集合一条。记录不变、替换、拆分、合并、新增和移除；允许旧新对象集合为空的一侧对应新增或移除。",
+      "fields": ["prior_version", "analysis_version", "object_namespace", "old_object_ids", "new_object_ids", "lineage_relation", "source_ref", "basis"]
+    },
+    "run_identity": {
+      "grain": "每个批次分析版本一条，记录使用的方法版本。",
+      "fields": ["batch_id", "analysis_version", "method_id", "prior_version"]
+    },
+    "injection_inventory": {
+      "grain": "每个采集来源一条，含未采用、对照及读取失败。",
+      "fields": ["injection_id", "source_id", "source_kind", "source_content_sha256", "sample_id", "plate_id", "well_id", "condition_id", "conditions", "role", "read_status", "selection", "source_ref", "reason", "field_reasons"]
+    },
+    "known_target_evidence": {
+      "grain": "每针每个登记目标的详细记录，竞争峰按独立峰编号保留。",
+      "fields": ["injection_id", "target_id", "method_id", "actual_wavelength_nm", "peak_ids", "normalization_id", "calibration_id", "field_reasons", "evidence_page"]
+    },
+    "mass_groups": {
+      "grain": "每个质量组一条，列出全部相关结构；一个底物可关联多个质量组。",
+      "fields": ["mass_group_id", "structures"]
+    },
+    "ion_method_peaks": {
+      "grain": "每针、质量组、检测通道、方法及候选峰一条；未获得峰时保存方法覆盖及判定记录。",
+      "fields": ["injection_id", "mass_group_id", "method_id", "peak_ids", "polarity", "adduct", "theoretical_mz", "extraction_center_mz", "half_window_mz", "trace", "read_status", "detection_status", "method_peak_result", "apex_coordinate", "rt_min", "rt_start_min", "rt_end_min", "observed_mz", "peak_area", "area_unit", "reason"]
+    },
+    "background_and_controls": {
+      "grain": "每个候选的分析空白与反应对照分别记录；空白不能可靠作分母时不计算倍数。",
+      "fields": ["injection_id", "peak_ids", "blank_injection_ids", "blank_ratio", "background_status", "control_injection_ids", "reaction_control_result", "basis"]
+    },
+    "matrix_cells": {
+      "grain": "每个峰组×可比响应口径×进样一条，涵盖缺失观测；有检测限/定量限时记录相容单位和依据。",
+      "fields": ["group_id", "trace", "response_basis", "response_unit", "injection_id", "comparable_response", "matrix_status", "read_status", "detection_status", "assignment_status", "integration_status", "review_status", "grouping_status", "representative_peak_ids", "lod", "loq", "evidence_page", "reason"]
+    },
+    "identifications": {
+      "grain": "有反馈时登记，每项独立鉴定结果一条，指向对应样品、证据与清单版本。",
+      "fields": ["group_id", "hypothesis_id", "hypothesis_version", "prior_version", "sample_id", "injection_id", "peak_ids", "structure", "ident_outcome", "ident_method", "identified_on", "source_ref", "remarks"]
+    },
+    "precedent_searches": {
+      "grain": "每峰组的每次文献或数据库检索一条。 来源定位可为检索回执；无法访问某数据库时登记范围，不虚构已执行的检索。",
+      "fields": ["group_id", "hypothesis_version", "search_source", "search_date", "query", "closest_precedent", "source_ref"]
+    },
+    "historical_matches": {
+      "grain": "仅有鉴定反馈且授权回查时，每个历史批次及匹配记录一行。支持度取决于可比采集条件与实测证据。",
+      "fields": ["group_id", "hypothesis_id", "hypothesis_version", "historical_batch_id", "injection_id", "peak_ids", "scope_match", "source_ref", "basis"]
+    },
+    "hypothesis_revisions": {
+      "grain": "每次经确认的候选清单和排名更新一条，保留当时的排序记录及反馈来源。",
+      "fields": ["group_id", "hypothesis_version", "prior_version", "rank", "expected_novelty", "isolability", "source_ref", "basis"]
+    }
+  },
+  "fields": {
+    "release_version": ["发布版本", "Release version", "string",null,"required"],
+    "input_sha256": ["输入指纹", "Input fingerprint", "string",null,"required"],
+    "release_sha256": ["发布指纹", "Release fingerprint", "string",null,"required"],
+    "result_sha256": ["正式结果指纹", "Formal result fingerprint", "string",null,"conditional"],
+    "decision_sha256": ["决定摘要", "Decision digest", "string",null,"conditional"],
+    "arrays_sha256": ["读取数组摘要", "Acquired array digest", "string",null,"conditional"],
+    "science_sha256": ["科学内容摘要", "Scientific content digest", "string",null,"conditional"],
+    "layout_sha256": ["正式布局摘要", "Formal layout digest", "string",null,"conditional"],
+    "subject_ids": ["本记录适用对象", "Subject IDs", "string[]",null,"required"],
+    "question_id": ["预检问题编号", "Preflight question ID", "string",null,"required"],
+    "option_id": ["选中选项编号", "Selected option ID", "string",null,"conditional"],
+    "resolved_value": ["实际生效值与类型", "Resolved typed value", "object",null,"required"],
+    "value_unit": ["生效值单位", "Resolved value unit", "string",null,"conditional"],
+    "decision_scope": ["决定适用范围", "Decision scope", "string",null,"required"],
+    "canonical_scope": ["问题的完整规范作用范围", "Canonical question scope", "object",null,"required"],
+    "question_round": ["问题实际依赖轮次", "Preflight dependency round", "integer",null,"required","integer"],
+    "local_run_id": ["本地运行标识", "Local run ID", "string",null,"required"],
+    "machine_evidence": ["本机及 CPU 核验证据", "Host and CPU evidence", "object",null,"required"],
+    "reader_evidence": ["读取器版本位数及哈希", "Reader version, architecture and hashes", "object",null,"conditional"],
+    "font_evidence": ["实际字体文件与哈希", "Resolved font evidence", "object",null,"conditional"],
+    "environment_evidence": ["实际环境自检", "Environment preflight evidence", "object",null,"required"],
+    "qualification_status": ["本范围验收状态", "Qualification status", "string",null,"required",null,"qualification"],
+    "audit_stage": ["核对阶段", "Audit stage", "string",null,"required",null,"audit_stage"],
+    "local_digest": ["本端对象完整摘要", "Local object digest", "string",null,"conditional"],
+    "compared_digest": ["对照对象完整摘要", "Comparison object digest", "string",null,"conditional"],
+    "first_difference": ["首个差异定位及两侧值", "First difference and both values", "object",null,"conditional"],
+    "evidence_id": ["正式证据编号", "Formal evidence ID", "string",null,"required"],
+    "continuation_index": ["证据页次序（首张为1）", "Evidence continuation index", "integer",null,"required","integer"],
+    "position_id": ["正式图位编号", "Formal panel slot", "string",null,"required"],
+    "object_namespace": ["对象命名空间", "Object namespace", "string",null,"required"],
+    "old_object_ids": ["旧版对象编号", "Predecessor object IDs", "string[]",null,"required"],
+    "new_object_ids": ["新版对象编号", "Successor object IDs", "string[]",null,"required"],
+    "lineage_relation": ["对象变更关系", "Object lineage relation", "string",null,"required",null,"lineage_relation"],
+    "batch_id": ["批次编号", "Batch ID", "string",null,"required"],
+    "analysis_version": ["解析版本", "Analysis version", "string",null,"required"],
+    "sample_id": ["样品编号", "Sample ID", "string",null,"required"],
+    "injection_id": ["进样编号", "Injection ID", "string",null,"required"],
+    "plate_id": ["物理板编号", "Physical plate ID", "string",null,"conditional"],
+    "well_id": ["孔位", "Well", "string",null,"conditional"],
+    "substrate_id": ["底物编号", "Substrate ID", "string",null,"conditional"],
+    "condition_id": ["条件编号", "Condition ID", "string",null,"conditional"],
+    "conditions": ["反应条件", "Reaction conditions", "string",null,"conditional"],
+    "role": ["进样角色", "Injection role", "string",null,"required",null,"role"],
+    "read_status": ["读取状态", "Read status", "string",null,"required",null,"read"],
+    "detection_status": ["检出状态", "Detection status", "string",null,"required",null,"detection"],
+    "assignment_status": ["归属状态", "Assignment status", "string",null,"required",null,"assignment"],
+    "integration_status": ["积分状态", "Integration status", "string",null,"required",null,"integration"],
+    "review_status": ["复核状态", "Review status", "string",null,"required",null,"review"],
+    "method_id": ["方法及版本", "Method and version", "string",null,"required"],
+    "detector": ["定量检测器", "Quantitative detector", "string",null,"conditional",null,"detector"],
+    "quant_wavelength_nm": ["UV 整数请求波长", "Requested UV wavelength", "integer", "nm", "conditional", "wavelength"],
+    "actual_wavelength_nm": ["UV 实际通道波长", "Acquired UV wavelength bin", "number", "nm", "conditional", "wavelength"],
+    "analyte_trace": ["分析物实际通道", "Analyte trace", "string",null,"conditional"],
+    "is_trace": ["内标实际通道", "Internal standard trace", "string",null,"conditional"],
+    "primary_is": ["主内标", "Quantitative internal standard", "string",null,"conditional"],
+    "target_id": ["目标编号", "Target ID", "string",null,"conditional"],
+    "target_rt_min": ["目标峰顶时间", "Target apex RT", "number", "min", "conditional", "rt"],
+    "is_rt_min": ["内标峰顶时间", "Internal standard apex RT", "number", "min", "conditional", "rt"],
+    "area_unit": ["面积单位", "Area unit", "string",null,"conditional"],
+    "target_area": ["目标面积", "Target area", "number", "@area_unit", "conditional", "area"],
+    "is_area": ["内标面积", "Internal standard area", "number", "@area_unit", "conditional", "area"],
+    "response_ratio": ["目标与内标面积比", "Target to internal standard area ratio", "number", "1", "conditional", "ratio"],
+    "relative_yield": ["同板相对产率", "Within-plate relative yield", "number", "1", "conditional", "fraction"],
+    "yield": ["校准收率", "Calibrated yield", "number", "1", "conditional", "fraction"],
+    "quant_result": ["响应状态", "Response status", "string",null,"required",null,"quant_result"],
+    "evidence_grade": ["证据等级", "Evidence grade", "string",null,"conditional",null,"grade"],
+    "reason": ["异常或缺项原因", "Exception or missing reason", "string",null,"optional"],
+    "evidence_page": ["证据 PDF 首页", "First evidence PDF page", "integer", "page", "conditional", "integer"],
+    "mass_group_ids": ["质量组编号", "Mass group IDs", "string[]",null,"conditional"],
+    "structures": ["组内理论结构", "Theoretical structures in group", "string[]",null,"conditional"],
+    "screen_result": ["筛查结论", "Screening outcome", "string",null,"required",null,"screen"],
+    "qualifying_conditions": ["达标条件编号", "Qualifying condition IDs", "string[]",null,"conditional"],
+    "background_qualified_injections": ["通过背景筛查的达标进样", "Qualifying injections passing background screening", "string[]",null,"conditional"],
+    "qualifying_injections": ["达标进样编号", "Qualifying injection IDs", "string[]",null,"conditional"],
+    "partial_injections": ["部分证据进样", "Partial-evidence injection IDs", "string[]",null,"conditional"],
+    "polarity": ["采集极性", "Acquired polarity", "string",null,"conditional",null,"polarity"],
+    "peak_ids": ["候选峰编号", "Candidate peak IDs", "string[]",null,"conditional"],
+    "peak_rt_list_min": ["各候选峰顶时间", "Candidate apex RTs", "number[]", "min", "conditional", "rt"],
+    "adduct": ["离子形式", "Ion species", "string",null,"conditional"],
+    "theoretical_mz": ["理论离子质荷比", "Theoretical ion m/z", "number", "m/z", "conditional", "theoretical_mz"],
+    "extraction_center_mz": ["实际提取中心", "Actual extraction center", "number", "m/z", "conditional", "center_mz"],
+    "half_window_mz": ["提取半窗宽", "Extraction half-width", "number", "m/z", "conditional", "center_mz"],
+    "background_status": ["分析空白评估", "Analytical blank assessment", "string",null,"required",null,"background"],
+    "reaction_control_result": ["反应对照结果", "Reaction control result", "string",null,"conditional"],
+    "basis": ["判定依据", "Decision basis", "string",null,"required"],
+    "group_id": ["峰组编号", "Peak group ID", "string",null,"conditional"],
+    "peak_id": ["单通道峰编号", "Channel peak ID", "string",null,"required"],
+    "rt_min": ["峰顶时间", "Apex RT", "number", "min", "conditional", "rt"],
+    "rt_start_min": ["积分起点", "Integration start", "number", "min", "conditional", "rt"],
+    "rt_end_min": ["积分终点", "Integration end", "number", "min", "conditional", "rt"],
+    "observed_mz": ["实测质荷比", "Observed m/z", "number", "m/z", "conditional", "observed_mz"],
+    "trace": ["检测通道", "Detection trace", "string",null,"conditional"],
+    "peak_area": ["峰面积", "Peak area", "number", "@area_unit", "conditional", "area"],
+    "grouping_status": ["归组状态", "Grouping status", "string",null,"required",null,"grouping"],
+    "response_basis": ["响应口径", "Response basis", "string",null,"conditional",null,"response_basis"],
+    "response_unit": ["比较响应单位", "Comparison response unit", "string",null,"conditional"],
+    "comparable_response": ["可比响应", "Comparable response", "number", "@response_unit", "conditional", "by_response_basis"],
+    "condition_a": ["条件A", "Condition A", "string",null,"required"],
+    "condition_b": ["条件B", "Condition B", "string",null,"required"],
+    "injections_a": ["A进样编号", "Injection IDs A", "string[]",null,"required"],
+    "injections_b": ["B进样编号", "Injection IDs B", "string[]",null,"required"],
+    "response_a": ["A的响应", "Response A", "number", "@response_unit", "conditional", "by_response_basis"],
+    "response_b": ["B的响应", "Response B", "number", "@response_unit", "conditional", "by_response_basis"],
+    "detection_a": ["A检出状态", "Detection A", "string",null,"required",null,"detection"],
+    "detection_b": ["B检出状态", "Detection B", "string",null,"required",null,"detection"],
+    "fold_b_over_a": ["响应倍数 B/A", "Response fold B/A", "number", "1", "conditional", "fold"],
+    "trend": ["变化判定", "Change assessment", "string",null,"required",null,"trend"],
+    "peak_group_source": ["峰组来源", "Peak group origin", "string",null,"required",null,"group_origin"],
+    "compound_precedent": ["化合物先例", "Compound precedent", "string",null,"required",null,"precedent"],
+    "transformation_precedent": ["转化先例", "Transformation precedent", "string",null,"required",null,"precedent"],
+    "expected_novelty": ["预期新颖性", "Expected novelty", "string",null,"required",null,"novelty"],
+    "novelty_basis": ["预期新颖性依据", "Evidence for expected novelty", "string",null,"required"],
+    "isolability": ["可分离性及依据", "Isolation feasibility and evidence", "string",null,"required"],
+    "rank": ["分离优先次序", "Isolation rank", "integer", "rank", "conditional", "integer"],
+    "isolation_sample": ["建议分离样品", "Recommended isolation sample", "string",null,"conditional"],
+    "sample_rationale": ["选样理由", "Sample selection rationale", "string",null,"conditional"],
+    "hypothesis_id": ["结构假说编号", "Hypothesis ID", "string",null,"required"],
+    "hypothesis_version": ["假说清单版本", "Hypothesis list version", "string",null,"required"],
+    "structure": ["结构描述或标识", "Structure description or identifier", "string",null,"conditional"],
+    "support": ["支持证据", "Supporting evidence", "string",null,"conditional"],
+    "conflicts": ["冲突与局限", "Conflicting evidence and limitations", "string",null,"conditional"],
+    "discriminator": ["区分性验证", "Discriminating test", "string",null,"conditional"],
+    "identified_on": ["鉴定日期", "Identification date", "date",null,"required"],
+    "ident_method": ["鉴定手段", "Identification technique", "string",null,"required"],
+    "ident_outcome": ["鉴定结论", "Identification outcome", "string",null,"required",null,"decision"],
+    "source_ref": ["来源记录", "Evidence source reference", "string",null,"conditional"],
+    "search_source": ["检索来源", "Search source", "string",null,"required"],
+    "query": ["检索式", "Search query", "string",null,"required"],
+    "search_date": ["检索日期", "Search date", "date",null,"required"],
+    "closest_precedent": ["命中结果与最接近先例", "Hits and closest precedent", "string",null,"required"],
+    "selection": ["选用状态", "Injection selection", "string",null,"required",null,"selection"],
+    "source_id": ["采集来源编号", "Acquisition source ID", "string",null,"required"],
+    "source_kind": ["采集来源类型", "Acquisition source kind", "string",null,"required",null,"acquisition_source_kind"],
+    "source_content_sha256": ["采集来源内容 SHA-256", "Acquisition source content SHA-256", "string",null,"required"],
+    "apex_coordinate": ["峰顶来源坐标及类型", "Typed source apex coordinate", "object",null,"conditional"],
+    "field_id": ["字段ID", "Field ID", "string",null,"required"],
+    "zh_name": ["中文字段名", "Chinese field name", "string",null,"required"],
+    "en_name": ["英文字段名", "English field name", "string",null,"required"],
+    "data_type": ["数据类型", "Data type", "string",null,"required"],
+    "unit_definition": ["单位", "Unit definition", "string",null,"conditional"],
+    "null_rule": ["空值规则", "Null rule", "string",null,"required"],
+    "display_format": ["数字显示", "Numeric display", "string",null,"conditional"],
+    "allowed_values": ["允许值", "Permitted values", "string",null,"conditional"],
+    "mass_group_id": ["质量组编号", "Mass group ID", "string",null,"required"],
+    "method_peak_result": ["该方法结果", "Per-method result", "string",null,"required",null,"method_result"],
+    "blank_injection_ids": ["匹配的空白进样", "Matched blank injections", "string[]",null,"conditional"],
+    "blank_ratio": ["样品与空白倍数", "Sample to blank fold", "number", "1", "conditional", "ratio"],
+    "control_injection_ids": ["反应对照进样", "Reaction control injections", "string[]",null,"conditional"],
+    "remarks": ["状态与依据", "Status and evidence", "string",null,"optional"],
+    "representative_peak_ids": ["归组观测编号", "Grouped observation IDs", "string[]",null,"conditional"],
+    "field_reasons": ["逐字段原因", "Field-specific reasons", "object",null,"optional"],
+    "normalization_id": ["归一化组与分母记录", "Normalization group and denominator reference", "string",null,"conditional"],
+    "calibration_id": ["独立校准记录", "Independent calibration reference", "string",null,"conditional"],
+    "lod": ["检出限", "Detection limit", "number", "@response_unit", "conditional", "by_response_basis"],
+    "loq": ["定量限", "Quantitation limit", "number", "@response_unit", "conditional", "by_response_basis"],
+    "matrix_status": ["矩阵状态", "Matrix status", "string",null,"required",null,"matrix"],
+    "prior_version": ["更新前版本", "Previous version", "string",null,"conditional"],
+    "scope_match": ["历史回查结果", "Historical match status", "string",null,"required",null,"historical_match"],
+    "historical_batch_id": ["获准回查的批次", "Authorized historical batch ID", "string",null,"required"]
+  }
+}

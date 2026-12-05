@@ -1,0 +1,97 @@
+{
+  "schema_version": "2.0.0",
+  "status": "draft",
+  "batch_id": null,
+  "revision": null,
+  "skill_release": {"release_id": null, "sha256": null},
+  "original_request": {"root_id": "attachments", "relative_path": null, "sha256": null},
+  "tasks": [],
+  "sources": [],
+  "injections": [],
+  "method_refs": [],
+  "representative_injections": [],
+  "questions": [],
+  "boundary_overrides": [],
+  "_template": {
+    "usage": [
+      "仅填写本批所选任务的条目。从 row_shapes 复制行到对应数组；questions[].options 使用 option 行。空数组表示本批尚未登记该类条目。",
+      "填写后的任务单可移除 _template。_template 仅用于填写说明。draft 允许预检、试读、代表样品试算和回答问题；全部适用问题已解决后改为 frozen，只有 frozen 可作正式解析与发布输入。冻结后修改应增修订号。准备已用最终方法计算的相同观测可直接复用。",
+      "original_request 引用独立的原指令文本附件。直接提交结构化任务单作为全部指令时，original_request 填 null，任务单自身参与规范化；不得把任务单自身或包含任务单的归档作为指令附件。所有路径相对于相应逻辑根目录；raw_data、attachments 等 root_id 在每台机器启动时绑定实际路径。路径仅用于定位，逻辑来源标识和字节摘要用于比对。",
+      "sha256 为 64 个小写十六进制字符。输入文件按原字节计算。Waters RAW 目录按字段字典 waters_raw_members 的登记成员清单计算来源摘要。其他成员仅由审计程序读取原始字节计算哈希，记入本机完整清单；科学读取、进样选择、计算和来源身份只使用登记成员。skill_release.sha256 填发布清单的 release_sha256。任务单中的来源和进样编号为明确提供的逻辑锚点；程序在各机独立映射到字典定义的持久 ID。",
+      "trace_export 的来源摘要取原始导出文件的字节 SHA-256。每个观测保留实测通道与索引类型：导出含原始扫描号时使用 scan_index；没有扫描号时使用 point_index，各通道按文件内原始数据记录的出现顺序从 1 编号，在筛选前确定，在后续提取、归组及边界记录中沿用。",
+      "tasks 每行选一个 task_id。source_ids 引用本批明确授权的材料，历史、候选结构、文献快照或方法附件均须有各自的来源记录。method_refs 引用发布包内的固定方法 ID 和版本，或引用 sources 中的方法附件。scope 的键和值标识实际作用范围；全批写 batch_id，局部写 task_id、injection_id、target_id、channel_id 等适用键。",
+      "injections 按进样逐行登记，每行关联一个采集源。保留实际采集标识、样品及重复进样关系；条件和板位等可直接填值或引用条件表的明确位置。standard、analytical_blank、wash 等角色按发布版字段字典登记。",
+      "representative_injections 只登记解析前由用户明确指定的代表进样，填写 scope、已登记的 injection_ids 与指令来源 reference。按发布版规则自动选择的代表进样由各端独立生成，记入本端决定锁。",
+      "questions 中的 scope 填完整作用范围；question_id 的生成键含规范化后的完整 canonical_scope，所得编号在全批唯一。每端从尚未施加答案的原始声明出发，按发布版目录依次重建有依赖的问题轮次。每轮先生成适用问题及选项，再匹配并施加本轮答案，据此判断下一轮；各轮答案独立保留，不回填起始声明。未决、未匹配或冲突按字段字典 answer_binding 处理。",
+      "options 写出各选项的实际值、单位及可核实的引用。选预设用 answer.mode=option 并填写 option_id；可附该选项的实际值，仅供核对，计算使用本端重新生成的绑定值；自填用 answer.mode=custom、option_id=null，并填写实际值、适用单位及依据。reference 使用发布内的来源 ID，或 source_id 加字段、页、表行等定位。答案来自另附用户答复时，confirmation_ref 指向该答复。",
+      "boundary_overrides 仅登记用户在解析前明确给定的边界。boundaries 明确使用 left/right，可带各自扫描索引或带单位的时间值；有指定基线锚点、共同切点时一并登记。定位到具体实测通道、候选或目标，并记录指令来源。"
+    ],
+    "task_ids": [
+      "known_target",
+      "candidate_comparison",
+      "feature_tracking",
+      "structure_hypothesis"
+    ],
+    "source_kinds": [
+      "raw",
+      "trace_export",
+      "sample_conditions",
+      "reference_standard",
+      "calibration",
+      "history",
+      "candidate_list",
+      "literature_snapshot",
+      "method_attachment",
+      "user_confirmation",
+      "other_authorized"
+    ],
+    "row_shapes": {
+      "tasks": {
+        "task_id": null,
+        "research_question": null,
+        "scope": {},
+        "source_ids": []
+      },
+      "sources": {
+        "source_id": null,
+        "kind": null,
+        "root_id": null,
+        "relative_path": null,
+        "sha256": null
+      },
+      "injections": {
+        "injection_id": null,
+        "sample_id": null,
+        "acquisition_id": null,
+        "source_id": null,
+        "role": null,
+        "conditions": {},
+        "mapping_ref": null
+      },
+      "method_refs": {
+        "scope": {},
+        "method_id": null,
+        "method_version": null,
+        "attachment_source_id": null
+      },
+      "representative_injections": {
+        "scope": {},
+        "injection_ids": [],
+        "reference": null
+      },
+      "questions": {
+        "question_id": null,
+        "scope": {},
+        "options": [],
+        "answer": {"mode": null, "option_id": null, "value": null, "unit": null, "reference": null},
+        "confirmation_ref": null
+      },
+      "option": {"option_id": null, "value": null, "unit": null, "reference": null},
+      "boundary_overrides": {
+        "scope": {},
+        "boundaries": {"left": null, "right": null, "unit": null},
+        "reference": null
+      }
+    }
+  }
+}
