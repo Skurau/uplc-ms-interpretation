@@ -5,7 +5,7 @@ metadata:
   version: "2.0.1"
 ---
 
-# UPLC-MS 谱图解析
+# UPLC-MS Interpretation
 
 以本次请求、授权附件和实际采集数据为依据。区分实测信号、候选归属、定量和结构确认。进入技能目录后运行唯一业务入口 `scripts/run.py`。程序以 `release.json` 核对所用版本、数值环境、读取器和排版资源。
 

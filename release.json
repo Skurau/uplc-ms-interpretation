@@ -3,6 +3,7 @@
   "format": "independent-v1",
   "qualification": "not_tested",
   "members": {
+    "agents/openai.yaml": "3c767eb666b254d2c3790f56c1314693e6145c4a6bbc40dcf25b0b6a5f08dea1",
     "assets/field-dictionary.json": "e5bf03905e03e066af9d543da7c09215233eafbef4fdbcea43678851a40fd924",
     "assets/task-sheet.template.json": "d9436818455895c1d76e841ab8c879618daa998beb05997b99ae4fc50135aae7",
     "assets/windows-conda-explicit.txt": "437e8f5a31ca50a0ceedaf0e94b0b805faabf9c570be6c9834bf071fd4497a66",
@@ -49,7 +50,7 @@
     "scripts/runtime.py": "727d0a1f3c547ee3513a4204b50fd3f858d684b50ab6a166c2af416354b1960e",
     "scripts/science.py": "2be165c5bcf90e152d8257cbd35fbb959e3d8b1a47c0c95b8ecfcb3e7fac74b7",
     "scripts/waters_reader.py": "9ecbed05cfa175a633bfce7b0a62544dedb1da7415d26d62c132893c3f384b5b",
-    "SKILL.md": "5a8f9614ed0f5d459d7aa681f3811a0bb88b0a79df1bac7576b567b12a716bf8",
+    "SKILL.md": "7a718088127b0a080766500cdb316b0eba9b43fc9e7e13264652738583583a7f",
     "tests/test_acquisition.py": "4d7ec1ff3a13fd24e27f831998e6885973ff211e132a914708d15884650d4f55",
     "tests/test_intake.py": "42cfe0a32cf2cbe17cb670bd18f75bf98c81c015f0d67b51ee4ab7e0e68d4fce",
     "tests/test_lineage.py": "5d1163b2c4c266c204ffd3436ae0ccadf6bed4a9b3821e8644be9955d414cfe6",
@@ -345,5 +346,5 @@
     "waters-registered-dac",
     "trace-csv-v1"
   ],
-  "release_sha256": "3b7e4115bef7a881cfaa3802a18afe0334cfb8f95dddbcfb652a9fd1e1692f52"
+  "release_sha256": "30ade8a9e2d669767da1c486927256558ced4038aa3994088718401ba7ed0926"
 }
