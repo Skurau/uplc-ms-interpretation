@@ -14,7 +14,7 @@
 准备好 Git 和 Node.js 22.20 或更高版本后，在要使用技能的项目目录运行。以下命令为当前项目的 Codex 安装完整技能：
 
 ```powershell
-npx skills add Skurau/skill --skill uplc-ms-interpretation --agent codex --copy --yes
+npx skills add Skurau/uplc-ms-interpretation --skill uplc-ms-interpretation --agent codex --copy --yes
 ```
 
 希望在当前用户的所有项目中使用时，在命令末尾加 `-g`。使用其他 Agent 时只需更换 `--agent` 后的标识，见下表。安装完成后新开 Agent 会话。[Skills CLI 命令](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) · [支持的 Agent](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)
