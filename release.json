@@ -1,5 +1,5 @@
 {
-  "release_id": "2.0.0",
+  "release_id": "2.0.1",
   "format": "independent-v1",
   "qualification": "not_tested",
   "members": {
@@ -9,7 +9,7 @@
     "references/analysis-methods.md": "ede5c3ba5a0483db83117396d7a41992396c74a9a84cc80b2c0e9c5c2d655868",
     "references/input-contract.md": "6d4d594d10ef4631c6eb17f40b3c86a7bc428c61471d56159bb5403e6c349861",
     "references/known-target-standard.md": "bdbb639ad9c433e056fbca140874bbde48bdec1dd2bac6be0f26b3bf9e8c7d2d",
-    "references/reporting.md": "9ae5bb054c7068bb40a06b050c5d0148e1c4edc33c19179933bf36aab03d2117",
+    "references/reporting.md": "4e4b871f9e34aa5d07a0b145abdc191123e4a2afd9f1960fdf96a53e0ebd657e",
     "references/runtime.md": "a162bd3d467f600bfab3e12109dc6d092115958335c32a6ccf8c643967f7b90a",
     "scripts/acquisition.py": "adc2465922ad185c3fc144e830486ee1c0164388909587d97a39908ab0c6820a",
     "scripts/audit.py": "f1a532bc495fd9d7da613c27f983ba70d037d7222e97c98eccce7fa73c89b6cf",
@@ -43,17 +43,17 @@
     "scripts/read_waters.ps1": "e50925839f2d052d0aecc96063f5fa6a081250dcaabe8e5387e4003db625bad6",
     "scripts/report_pdf.py": "aa52c0a367e28c4b8c9bacb90615e936de68f3889fb66179c87b3cb5fc52faf1",
     "scripts/report_text.py": "eaafc23425dabdc76aa89391e8aceacc8376b7ba83ed4076da043584d9e4b5cb",
-    "scripts/report_workbook.py": "845eb291265e56aca84b850596aee8069469a6a3447529359c4fb160070e348e",
-    "scripts/reporting.py": "bf78756abe8bd1339d2b8e45487005c10753328945e792bd8ca7e84db68b54d7",
+    "scripts/report_workbook.py": "fe4c7e26efc9b952a81e968c170783316cc4db81c6d71dce23c1f9df46b2351c",
+    "scripts/reporting.py": "931c7820102f4790bb726630a910ee6a6588e08201fc1d1a0925c4b055fef337",
     "scripts/run.py": "3da181865523b8fb022f4d5b8b0b193393c2992127ce0a4db2db2dd158f850a2",
-    "scripts/runtime.py": "937ae8ea668dc9e1aeb6fc751b6547dbb6b54a2651661c15496a6b17a47bd8a4",
+    "scripts/runtime.py": "727d0a1f3c547ee3513a4204b50fd3f858d684b50ab6a166c2af416354b1960e",
     "scripts/science.py": "2be165c5bcf90e152d8257cbd35fbb959e3d8b1a47c0c95b8ecfcb3e7fac74b7",
     "scripts/waters_reader.py": "9ecbed05cfa175a633bfce7b0a62544dedb1da7415d26d62c132893c3f384b5b",
-    "SKILL.md": "4194048579da1b2c56aef78f2f091bd4fb6334749ef033437b96da78695e820e",
+    "SKILL.md": "5a8f9614ed0f5d459d7aa681f3811a0bb88b0a79df1bac7576b567b12a716bf8",
     "tests/test_acquisition.py": "4d7ec1ff3a13fd24e27f831998e6885973ff211e132a914708d15884650d4f55",
     "tests/test_intake.py": "42cfe0a32cf2cbe17cb670bd18f75bf98c81c015f0d67b51ee4ab7e0e68d4fce",
     "tests/test_lineage.py": "5d1163b2c4c266c204ffd3436ae0ccadf6bed4a9b3821e8644be9955d414cfe6",
-    "tests/test_report_output.py": "98cc17427cdf1a13584dc423ba6e2a4e57a49ea9d90c0c1ab2fda475f73f4865",
+    "tests/test_report_output.py": "68b65f8c8bd7f9128ddaa10bd6088ea9c4c4878a1fa633e07ab5bb1506fe73f3",
     "tests/test_science.py": "ffb83f70f939918d695931a3ebb4142c35d587e694994a010c26d382f3ab3d6e",
     "tests/test_workflow.py": "6f1f51d7bfedbd67d71c6cc935395add06f89738e0b3247cd4796c158bd3092a",
     "wheelhouse/et_xmlfile-2.0.0-py3-none-any.whl": "7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa",
@@ -345,5 +345,5 @@
     "waters-registered-dac",
     "trace-csv-v1"
   ],
-  "release_sha256": "f338c28732cf1e29d5e97725ed9b7d576b46b4adad617beef7ee6f0e887fd782"
+  "release_sha256": "3b7e4115bef7a881cfaa3802a18afe0334cfb8f95dddbcfb652a9fd1e1692f52"
 }

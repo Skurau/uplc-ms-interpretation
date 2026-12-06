@@ -32,7 +32,7 @@ def rich_cell(cell, value, *, header=False, fmt=None, warn=False):
     parts = runs(value) if isinstance(value, str) else []
     name = parts[0][0] if parts else "Times New Roman"
     cell.font = Font(name=name, size=11, bold=header, color=color)
-    cell.alignment = Alignment(vertical="center", wrap_text=True)
+    cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
     if len(parts) > 1:
         cell.value = CellRichText([TextBlock(InlineFont(rFont=n, sz=11, b=header, color=color), s)
                                    for n, s in parts])
@@ -199,6 +199,10 @@ def write_and_verify(path, tables, dictionary, version, codes, lang):
         for row in ws:
             for cell in row:
                 value = cell.value
+                if value is not None or (ws.title, cell.coordinate) in expected:
+                    alignment = cell.alignment
+                    if (alignment.horizontal, alignment.vertical, alignment.wrap_text) != ("center", "center", True):
+                        raise ValueError(f"workbook alignment differs at {ws.title}!{cell.coordinate}")
                 if isinstance(value, (str,CellRichText)) and value:
                     actual = ([(part.font.rFont, part.text) for part in value] if isinstance(value,CellRichText)
                               else [(cell.font.name,str(value))])

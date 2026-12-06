@@ -2,7 +2,7 @@
 name: uplc-ms-interpretation
 description: 按已确认任务单解析 UPLC-MS 数值色谱或 Waters RAW，完成已知目标检出与定量、理论候选筛查、未知峰条件比较和结构假说排序，生成可复核的逐针报告。适用于新批次、复算及有来源的更正。
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
 ---
 
 # UPLC-MS 谱图解析
@@ -27,6 +27,8 @@ metadata:
 四类方法的可执行参数、附件格式及限制见[科学方法](references/analysis-methods.md)。依据不足的输入保留待评；需要补充通道或结构证据时指出具体缺口。仅使用数值导出时明确覆盖起点。AI 新提出的假说或实时检索线索只能作为另行标识的探索性解读，需用户授权后才能成为新版正式输入。
 
 ## 运行和交付
+
+结果 Excel 的所有表头、数据格和字段字典均须水平居中、垂直居中，保留自动换行。交付前回读工作簿核对该格式。
 
 ```powershell
 python scripts/run.py release

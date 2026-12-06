@@ -16,7 +16,7 @@ from report_workbook import indexed_tables, write_and_verify
 
 SECTIONS = {"conclusions": ("本批结论", "Batch conclusions"), "scope": ("分析范围", "Scope"),
             "evidence": ("关键证据", "Key evidence"), "pending": ("待定事项", "Open questions")}
-TEMPLATE = "2.0.0-layout.1"
+TEMPLATE = "2.0.1-layout.2"
 
 
 def render_trial(file, sheet, science):

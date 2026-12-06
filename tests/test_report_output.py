@@ -22,6 +22,16 @@ class ReportChecks(unittest.TestCase):
     def setUpClass(cls):
         cls.dictionary = json.loads((ROOT / "assets" / "field-dictionary.json").read_text(encoding="utf-8"))
 
+    def assert_workbook_centered(self, workbook):
+        for sheet in workbook:
+            for row in sheet.iter_rows():
+                for cell in row:
+                    if sheet is workbook.worksheets[0] and cell.row < 3 and cell.value is None:
+                        continue  # The first sheet reserves space around its fingerprint banner.
+                    alignment = cell.alignment
+                    self.assertEqual((alignment.horizontal, alignment.vertical, alignment.wrap_text),
+                                     ("center", "center", True), f"{sheet.title}!{cell.coordinate}")
+
     def package(self, lange):
         eid="evidence_id:"+"e"*64
         ix="injection_id:"+"a"*64
@@ -49,6 +59,7 @@ class ReportChecks(unittest.TestCase):
                 self.assertEqual(len(report["result_sha256"]),64)
                 layouts.append(report["layout_sha256"])
                 wb=load_workbook(folder/"results.xlsx",rich_text=True)
+                self.assert_workbook_centered(wb)
                 ws=wb.worksheets[0]
                 cols=self.dictionary["tables"]["known_target"]["columns"]
                 cell=ws.cell(4,cols.index("response_ratio")+1)
@@ -148,6 +159,7 @@ class ReportChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             result=render_reports(folder,sheet,science,digests,self.dictionary)
             wb=load_workbook(Path(folder)/"results.xlsx",rich_text=True)
+            self.assert_workbook_centered(wb)
             self.assertEqual(wb["检出矩阵"].cell(2,5).value,1.996)
             self.assertEqual(wb.sheetnames[-1],"字段字典")
             self.assertEqual(len(wb.sheetnames),9)
